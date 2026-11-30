@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>投资学习工具 · 边分析边学</title>
+<script src="./echarts.min.js"></script>
+<style>
+:root{
+  --bg:#f5f7fa; --card:#fff; --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb;
+  --blue:#2563eb; --blue-l:#eff6ff; --up:#dc2626; --down:#16a34a;
+  --amber:#d97706; --amber-l:#fffbeb; --green:#059669; --green-l:#ecfdf5;
+  --red-l:#fef2f2; --violet:#7c3aed; --violet-l:#f5f3ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:14px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 60px}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.hd{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-size:18px;font-weight:700;color:var(--blue)}
+.logo small{font-size:11px;color:var(--sub);font-weight:400;margin-left:6px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{border:0;background:transparent;padding:8px 14px;border-radius:8px;cursor:pointer;color:var(--sub);font-size:13px}
+nav button:hover{background:var(--bg)}
+nav button.on{background:var(--blue);color:#fff}
+.risk-bar{background:var(--amber-l);border-bottom:1px solid #fde68a;color:#92400e;text-align:center;padding:6px 12px;font-size:12px}
+.page{display:none;padding-top:20px}
+.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+.card h2{font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h3{font-size:14px;margin:14px 0 8px}
+.muted{color:var(--sub);font-size:12px}
+.hint{color:var(--sub);font-size:12px;margin-top:6px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:13px;color:var(--ink)}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.primary:hover{opacity:.9;color:#fff}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,textarea,select{border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--blue-l);border-color:var(--blue)}
+textarea{width:100%;min-height:90px;resize:vertical}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:12px;cursor:pointer;background:#fff}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.suggest{position:absolute;z-index:30;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.08);width:100%;max-height:260px;overflow:auto;display:none}
+.suggest div{padding:8px 12px;cursor:pointer;font-size:13px;display:flex;justify-content:space-between}
+.suggest div:hover{background:var(--blue-l)}
+.searchbox{position:relative;flex:1;min-width:220px;max-width:420px}
+.up{color:var(--up)} .down{color:var(--down)}
+.tag{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;margin:2px 4px 2px 0;background:var(--bg);color:var(--sub)}
+.tag.blue{background:var(--blue-l);color:var(--blue)}
+.tag.green{background:var(--green-l);color:var(--green)}
+.tag.red{background:var(--red-l);color:var(--up)}
+.tag.amber{background:var(--amber-l);color:var(--amber)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.quote-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px}
+.price{font-size:30px;font-weight:700;line-height:1.2}
+.score-hero{display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:linear-gradient(90deg,var(--blue-l),#fff);border-radius:10px;padding:14px}
+.score-num{font-size:46px;font-weight:800;color:var(--blue);line-height:1}
+.dim{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff}
+.dim-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dim-title{font-weight:600;font-size:14px}
+.dim-score{font-weight:700;font-size:18px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--blue)}
+.dim-data{font-size:12px;color:var(--sub);min-height:36px}
+.dim-concl{font-size:13px;padding:8px 10px;background:var(--bg);border-radius:6px;margin-top:6px}
+.teach{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.teach summary{cursor:pointer;font-size:12px;color:var(--blue);outline:none;list-style:none}
+.teach summary::before{content:"▸ ";font-size:11px}
+.teach[open] summary::before{content:"▾ "}
+.teach p{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.7}
+.teach b{color:var(--ink)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+.kv div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.kv span{display:block;font-size:11px;color:var(--sub)}
+.kv strong{font-size:15px}
+.news-item{padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer;background:#fff}
+.news-item:hover{border-color:var(--blue);background:var(--blue-l)}
+.news-item .t{font-size:13px}
+.news-item .m{font-size:11px;color:var(--sub);margin-top:4px}
+.result-box{background:var(--bg);border-radius:10px;padding:14px;margin-top:12px}
+.result-box h3{margin-top:0}
+.sect{margin:12px 0}
+.sect b{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
+.chapter{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden;background:#fff}
+.chapter>summary{padding:12px 14px;cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between}
+.chapter>summary::after{content:"▾";color:var(--sub)}
+.chapter[open]>summary::after{content:"▴"}
+.chapter-body{padding:0 14px 14px;font-size:13px;line-height:1.8}
+.chapter-body p{margin:7px 0}
+.chapter-body ul{margin:6px 0 6px 20px}
+.chapter-body li{margin:3px 0}
+.note{background:var(--blue-l);border-left:3px solid var(--blue);padding:9px 12px;border-radius:0 6px 6px 0;margin:9px 0;font-size:12px}
+.warn{background:var(--amber-l);border-left:3px solid var(--amber);padding:9px 12px;border-radius:0 6px 6px 0;margin:9px 0;font-size:12px}
+.quiz-q{font-weight:600;margin:12px 0 6px}
+.quiz-opt{display:block;padding:7px 10px;border:1px solid var(--line);border-radius:6px;margin-bottom:5px;cursor:pointer;font-size:13px}
+.quiz-opt:hover{border-color:var(--blue)}
+.quiz-opt.correct{background:var(--green-l);border-color:var(--green)}
+.quiz-opt.wrong{background:var(--red-l);border-color:var(--up)}
+.progress{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:var(--bg);font-weight:600}
+.loading{text-align:center;color:var(--sub);padding:20px;font-size:13px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty{text-align:center;color:var(--sub);padding:24px;font-size:13px}
+footer{text-align:center;color:var(--sub);font-size:11px;padding:24px 12px;border-top:1px solid var(--line);margin-top:24px}
+@media(max-width:640px){.hd{gap:8px}nav button{padding:6px 9px;font-size:12px}.score-num{font-size:36px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="logo">投资学习工具<small>边分析边学 · 从零建立判断力</small></div>
+    <nav>
+      <button class="on" data-page="diag">股票诊断</button>
+      <button data-page="news">消息面</button>
+      <button data-page="course">学习路径</button>
+      <button data-page="practice">练习场</button>
+    </nav>
+  </div>
+  <div class="risk-bar">⚠️ 本工具所有内容仅为学习参考，不构成任何投资建议。股市有风险，入市需谨慎，最终判断与决策请由你自己做出。</div>
+</header>
+
+<div class="wrap">
+<!-- ============ 股票诊断 ============ -->
+<div class="page on" id="page-diag">
+  <div class="card">
+    <h2>输入一只股票，边看边学</h2>
+    <div class="row">
+      <div class="searchbox">
+        <input id="stockInput" placeholder="输入股票代码或名称，如 600519 / 贵州茅台" autocomplete="off">
+        <div class="suggest" id="suggest"></div>
+      </div>
+      <button class="btn primary" id="analyzeBtn">开始诊断</button>
+    </div>
+    <div class="chips" id="quickChips">
+      <span class="muted">试试：</span>
+      <span class="chip" data-code="600519">贵州茅台</span>
+      <span class="chip" data-code="300750">宁德时代</span>
+      <span class="chip" data-code="000858">五粮液</span>
+      <span class="chip" data-code="002594">比亚迪</span>
+      <span class="chip" data-code="601318">中国平安</span>
+    </div>
+    <div class="hint">数据来自公开免费接口，偶尔会限频；缺失项会明确标注「暂无数据」，绝不编造。</div>
+  </div>
+
+  <div id="diagResult" style="display:none">
+    <div class="card">
+      <div class="quote-head">
+        <div>
+          <h2 id="qName" style="margin-bottom:4px">--</h2>
+          <div class="muted"><span id="qCode"></span> · <span id="qIndustry"></span></div>
+        </div>
+        <div style="text-align:right">
+          <div class="price" id="qPrice">--</div>
+          <div id="qChange" class="muted">--</div>
+        </div>
+      </div>
+      <div id="qConcepts" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h2>综合诊断</h2>
+      <div class="score-hero">
+        <div style="text-align:center;min-width:100px">
+          <div class="score-num" id="totalScore">--</div>
+          <div class="muted">综合评分</div>
+        </div>
+        <div style="flex:1;min-width:200px">
+          <div class="row" style="margin-bottom:8px">
+            <span id="leanTag" class="tag">--</span>
+            <span id="riskTag" class="tag">--</span>
+          </div>
+          <div id="scoreSummary" class="muted">--</div>
+        </div>
+      </div>
+      <div id="scoreBasis" class="result-box" style="display:none">
+        <h3>为什么是这个倾向？</h3>
+        <ul id="basisList" style="margin-left:18px;font-size:13px"></ul>
+      </div>
+      <div class="warn" style="margin-top:12px">评分是把复杂信息简化后的参考，不是预测。市场受无数因素影响，任何模型都可能出错。请把它当作「学习的脚手架」，而不是买卖指令。</div>
+    </div>
+
+    <div class="card">
+      <h2>五个维度，逐个看懂</h2>
+      <div class="grid" id="dimGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>近一年股价走势 <span class="muted" style="font-size:11px;font-weight:400">（教学用 · 非预测）</span></h2>
+      <div id="klineChart" style="height:300px"></div>
+      <div class="hint">看图要点：价格沿均线向上、回调缩量、放量突破——这些都是后面课程会讲的概念。</div>
+    </div>
+  </div>
+  <div id="diagPlaceholder" class="card empty">输入一只股票开始诊断，每一块分析都会同步告诉你「这个指标是什么、为什么重要」。</div>
+</div>
+
+<!-- ============ 消息面 ============ -->
+<div class="page" id="page-news">
+  <div class="card">
+    <h2>热点快讯 · 点一条看「利好谁」</h2>
+    <div class="row">
+      <button class="btn primary sm" id="loadNewsBtn">刷新热点</button>
+      <span class="muted" id="newsStatus">多源尝试中，抓不到会明确提示</span>
+    </div>
+    <div id="newsList" style="margin-top:12px"><div class="empty">点「刷新热点」获取当前财经快讯</div></div>
+  </div>
+
+  <div class="card">
+    <h2>手动解读一条消息</h2>
+    <div class="muted" style="margin-bottom:8px">看到任何新闻、政策、公告，粘进来，工具会拆解它利好什么、利空什么、为什么。</div>
+    <textarea id="newsInput" placeholder="例如：央行宣布下调存款准备金率0.5个百分点，释放长期资金约1万亿元……"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="btn primary" id="decodeBtn">解读这条消息</button>
+      <button class="btn sm" id="clearDecodeBtn">清空</button>
+      <span class="muted">内置规则库离线可用；填了模型 Key 可解锁更灵活解读</span>
+    </div>
+    <details style="margin-top:10px">
+      <summary class="muted" style="cursor:pointer">⚙️ 高级：配置大模型 Key（可选，仅存本机）</summary>
+      <div style="margin-top:8px">
+        <input id="apiKey" type="password" placeholder="DashScope API Key（sk-...）" style="width:100%;max-width:420px">
+        <button class="btn sm" id="saveKeyBtn" style="margin-left:6px">保存</button>
+        <div class="hint">留空也能用内置规则库。填写后，遇到规则库覆盖不到的消息会调用模型解读（需要联网）。</div>
+      </div>
+    </details>
+    <div id="newsResult" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ============ 学习路径 ============ -->
+<div class="page" id="page-course">
+  <div class="card">
+    <h2>从零开始的 7 节必修课</h2>
+    <div class="muted">每节先看讲解，再做小测验。不要求连着学，想学哪节学哪节，进度自动保存。</div>
+    <div class="progress"><i id="courseProgress" style="width:0%"></i></div>
+    <div class="muted" id="courseProgressText">已完成 0 / 7 节</div>
+  </div>
+  <div id="courseList"></div>
+</div>
+
+<!-- ============ 练习场 ============ -->
+<div class="page" id="page-practice">
+  <div class="card">
+    <h2>练一练：把知识变成判断力</h2>
+    <div class="muted">题目从课程知识点里随机抽取，答完立刻告诉你为什么。</div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="newQuizBtn">抽一题</button>
+      <span class="muted" id="quizScore"></span>
+    </div>
+    <div id="quizArea" style="margin-top:14px"><div class="empty">点「抽一题」开始练习</div></div>
+  </div>
+</div>
+</div>
+
+<footer>数据来自公开免费接口 · 内容仅供学习参考，不构成投资建议 · 投资决策请独立做出并自担风险</footer>
+
+<script>
+/* ==================== 数据层：免费公开接口，无需后端 ==================== */
+const EM_PUSH='https://push2.eastmoney.com/api/qt';
+const EM_HIS='https://push2his.eastmoney.com/api/qt';
+const EM_DC='https://datacenter-web.eastmoney.com/api/data/v1/get';
+
+function jsonp(url,cbName='cb',timeout=12000){
+  return new Promise((resolve,reject)=>{
+    const fn='_jp_'+Math.random().toString(36).slice(2);
+    const sep=url.includes('?')?'&':'?';
+    const s=document.createElement('script');
+    s.src=url+sep+cbName+'='+fn+'&_='+Date.now();
+    let done=false;
+    const clean=()=>{s.remove();try{delete window[fn];}catch(e){}};
+    s.onerror=()=>{if(done)return;done=true;clean();reject(new Error('network'));};
+    window[fn]=(d)=>{if(done)return;done=true;clean();resolve(d);};
+    document.body.appendChild(s);
+    setTimeout(()=>{if(done)return;done=true;clean();reject(new Error('timeout'));},timeout);
+  });
+}
+function resolveSecid(code){
+  code=String(code).toUpperCase().replace(/^(SH|SZ|BJ)/,'').trim();
+  if(/^6/.test(code)) return '1.'+code;
+  if(/^8/.test(code)||/^4/.test(code)) return '0.'+code;
+  return '0.'+code;
+}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function fmt(v,d=2){return (v===null||v===undefined||!isFinite(+v))?'--':(+v).toFixed(d);}
+
+/* 搜索建议（东方财富 suggest，已验证可用） */
+function searchSuggest(kw){
+  return new Promise(resolve=>{
+    const cb='_ss_'+Math.random().toString(36).slice(2);
+    const s=document.createElement('script');
+    let done=false;
+    const clean=()=>{s.remove();try{delete window[cb];}catch(e){}};
+    window[cb]=(data)=>{
+      if(done)return;done=true;clean();
+      try{
+        const arr=data&&data.QuotationCodeTable&&data.QuotationCodeTable.Data;
+        resolve((arr||[]).filter(x=>['0','1'].includes(String(x.MktNum))).slice(0,8).map(x=>({code:x.Code,name:x.Name})));
+      }catch(e){resolve([]);}
+    };
+    s.onerror=()=>{if(done)return;done=true;clean();resolve([]);};
+    s.src=`https://searchapi.eastmoney.com/api/suggest/get?input=${encodeURIComponent(kw)}&type=14&token=DtJrWYV9zQpYgpB7&count=8&cb=${cb}&_=${Date.now()}`;
+    document.body.appendChild(s);
+    setTimeout(()=>{if(done)return;done=true;clean();resolve([]);},6000);
+  });
+}
+
+/* 腾讯行情兜底 */
+function parseTencentQuote(text,code){
+  const prefix=/^8/.test(code)?'bj':/^6/.test(code)?'sh':'sz';
+  const m=String(text).match(new RegExp('v_'+prefix+code+'="([^"]*)";'));
+  if(!m) throw new Error('tencent no data');
+  const p=m[1].split('~');
+  if(p.length<50) throw new Error('tencent invalid');
+  return {name:p[1]||code,code:p[2]||code,price:+p[3]||0,yclose:+p[4]||0,open:+p[5]||0,
+    high:+p[33]||0,low:+p[34]||0,vol:+p[6]||0,amount:(+p[37]||0)*10000,
+    tcap:(+p[45]||0)*1e8,fcap:(+p[44]||0)*1e8,pe_ttm:+p[39]||0,pb:+p[46]||0,
+    amp:+p[43]||0,turnover:+p[38]||0,volRatio:+p[49]||0,concepts:''};
+}
+async function fetchQuoteTencent(code){
+  const prefix=/^8/.test(code)?'bj':/^6/.test(code)?'sh':'sz';
+  try{const r=await fetch('https://qt.gtimg.cn/q='+prefix+code);return parseTencentQuote(await r.text(),code);}
+  catch(e){
+    return new Promise((resolve,reject)=>{
+      const key='v_'+prefix+code;const s=document.createElement('script');
+      s.src='https://qt.gtimg.cn/q='+prefix+code+'?_='+Date.now();let done=false;
+      const clean=()=>{s.remove();try{delete window[key];}catch(e){}};
+      s.onload=()=>{if(done)return;done=true;try{const raw=window[key];clean();resolve(parseTencentQuote('v_'+prefix+code+'="'+raw+'";',code));}catch(err){clean();reject(err);}};
+      s.onerror=()=>{if(done)return;done=true;clean();reject(new Error('tencent network'));};
+      document.body.appendChild(s);
+    });
+  }
+}
+async function fetchQuote(secid){
+  const code=secid.split('.')[1];
+  async function tryPush(){
+    const url=`${EM_PUSH}/stock/get?secid=${secid}&fields=f43,f44,f45,f46,f47,f48,f57,f58,f60,f100,f116,f117,f162,f167,f168,f169,f170,f171,f173`;
+    const d=await jsonp(url);const a=d.data;if(!a)throw new Error('no quote');
+    const d100=v=>+v/100;
+    return {name:a.f58,code:a.f57,price:d100(a.f43),high:d100(a.f44),low:d100(a.f45),open:d100(a.f46),
+      vol:+a.f47,amount:+a.f48,yclose:d100(a.f60),tcap:+a.f116,fcap:+a.f117,
+      pe_ttm:d100(a.f167),pb:d100(a.f168),amp:d100(a.f171),turnover:d100(a.f173),concepts:a.f100};
+  }
+  try{return await tryPush();}
+  catch(e){
+    try{await new Promise(r=>setTimeout(r,800));return await tryPush();}
+    catch(e2){return await fetchQuoteTencent(code);}
+  }
+}
+function fetchKlineTencent(code){
+  const prefix=/^8/.test(code)?'bj':/^6/.test(code)?'sh':'sz';
+  const varName='kline_day_'+code;
+  return new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src=`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?_var=${varName}&param=${prefix}${code},day,,,150,qfq&_=${Date.now()}`;
+    let done=false;const clean=()=>{s.remove();try{delete window[varName];}catch(e){}};
+    s.onload=()=>{if(done)return;done=true;try{
+      const raw=window[varName];if(!raw){clean();reject(new Error('no kline'));return;}
+      const obj=typeof raw==='string'?JSON.parse(raw):raw;
+      const arr=obj&&obj.data&&obj.data[prefix+code]&&(obj.data[prefix+code].qfqday||obj.data[prefix+code].day);
+      if(!arr||!arr.length){clean();reject(new Error('empty'));return;}
+      clean();const kl=arr.slice(-120);
+      resolve({dates:kl.map(k=>k[0]),open:kl.map(k=>+k[1]),close:kl.map(k=>+k[2]),high:kl.map(k=>+k[3]),low:kl.map(k=>+k[4]),vol:kl.map(k=>+k[5])});
+    }catch(err){clean();reject(err);}};
+    s.onerror=()=>{if(done)return;done=true;clean();reject(new Error('network'));};
+    document.body.appendChild(s);
+  });
+}
+async function fetchKline(secid){
+  const code=secid.split('.')[1];
+  async function tryPush(){
+    const url=`${EM_HIS}/stock/kline/get?secid=${secid}&klt=101&fqt=1&lmt=120&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56`;
+    const d=await jsonp(url);if(!d.data||!d.data.klines)throw new Error('no kline');
+    const kl=d.data.klines.map(s=>s.split(','));
+    return {dates:kl.map(k=>k[0]),open:kl.map(k=>+k[1]),close:kl.map(k=>+k[2]),high:kl.map(k=>+k[3]),low:kl.map(k=>+k[4]),vol:kl.map(k=>+k[5])};
+  }
+  try{return await tryPush();}
+  catch(e){try{await new Promise(r=>setTimeout(r,800));return await tryPush();}catch(e2){return await fetchKlineTencent(code);}}
+}
+async function fetchFlow(secid){
+  try{
+    const url=`${EM_PUSH}/stock/fflow/kline/get?lmt=60&klt=101&secid=${secid}`;
+    const d=await jsonp(url,undefined,8000);
+    if(!d.data||!d.data.klines)return {sum:0,daily:[]};
+    const daily=d.data.klines.map(s=>{const a=s.split(',');return {date:a[0],net:+a[1]};});
+    return {sum:daily.slice(-5).reduce((a,b)=>a+b.net,0),daily};
+  }catch(e){return {sum:0,daily:[]};}
+}
+async function fetchFin(code){
+  try{
+    const url=`${EM_DC}?reportName=RPT_LICO_FN_CPD&columns=ALL&filter=(SECURITY_CODE%3D%22${code}%22)&pageSize=8&client=PC&source=WEB`;
+    const d=await jsonp(url,'callback');
+    if(d&&d.success&&d.result&&d.result.data&&d.result.data.length){
+      const rows=d.result.data.slice().sort((a,b)=>String(b.REPORTDATE).localeCompare(String(a.REPORTDATE)));
+      const list=rows.map(r=>({date:String(r.REPORTDATE).slice(0,10),ystz:isFinite(+r.YSTZ)?+r.YSTZ:null,sjltz:isFinite(+r.SJLTZ)?+r.SJLTZ:null,roe:isFinite(+r.WEIGHTAVG_ROE)?+r.WEIGHTAVG_ROE:(isFinite(+r.ROEJQ)?+r.ROEJQ:null)}));
+      const r=list[0];return {rows:list,latest:r};
+    }
+  }catch(e){}
+  return null;
+}
+async function fetchProfile(code){
+  try{
+    const url=`${EM_DC}?reportName=RPT_F10_ORG_BASICINFO&columns=ALL&filter=(SECURITY_CODE%3D%22${code}%22)&pageSize=1&client=PC&source=WEB`;
+    const d=await jsonp(url,'callback');const r=d&&d.result&&d.result.data&&d.result.data[0];
+    if(!r)return null;
+    return {industry:r.BOARD_NAME_1LEVEL||r.CSRC_INDUSTRY_NAME||r.SWINDUSTRY_NAME2||'',mainBusiness:r.MAIN_BUSINESS||''};
+  }catch(e){return null;}
+}
+async function fetchNotices(code){
+  try{
+    const url=`https://np-anotice-stock.eastmoney.com/api/notice/query?stock_list=${code}&page_index=1&page_size=6&client_source=web&callback=`;
+    const d=await jsonp(url);
+    const list=(d&&d.data&&(d.data.list||d.data))||(Array.isArray(d)?d:null);
+    if(!list||!list.length)return [];
+    return list.slice(0,5).map(r=>({date:String(r.eitime||r.notice_date||r.datetime||'').slice(0,10),title:r.title||r.notice_title||''})).filter(r=>r.title);
+  }catch(e){return [];}
+}
+/* 新闻：新浪7x24（JSONP）+ 东财快讯（全局变量） */
+function fetchSinaNews(){
+  return new Promise(resolve=>{
+    const cb='_sn_'+Math.random().toString(36).slice(2);
+    const s=document.createElement('script');let done=false;
+    const clean=()=>{s.remove();try{delete window[cb];}catch(e){}};
+    window[cb]=(d)=>{if(done)return;done=true;clean();
+      try{
+        const list=d.result.data.feed.list;
+        resolve((list||[]).slice(0,15).map(x=>({title:String(x.rich_text||x.text||'').replace(/<[^>]+>/g,'').slice(0,120),time:x.create_time||'',src:'新浪7x24'})).filter(x=>x.title));
+      }catch(e){resolve([]);}
+    };
+    s.onerror=()=>{if(done)return;done=true;clean();resolve([]);};
+    s.src=`https://zhibo.sina.com.cn/api/zhibo/feed?page=1&page_size=15&zhibo_id=152&tag_id=0&dire=f&dpc=1&callback=${cb}&_=${Date.now()}`;
+    document.body.appendChild(s);
+    setTimeout(()=>{if(done)return;done=true;clean();resolve([]);},9000);
+  });
+}
+function fetchEmNews(){
+  return new Promise(resolve=>{
+    const v='ajaxResult';const s=document.createElement('script');let done=false;
+    const clean=()=>{s.remove();try{delete window[v];}catch(e){}};
+    s.onload=()=>{if(done)return;done=true;
+      try{
+        const d=window[v];const list=d&&d.LivesList;
+        clean();
+        resolve((list||[]).slice(0,15).map(x=>({title:(x.title||x.digest||'').slice(0,120),time:x.showTime||'',src:'东财快讯'})).filter(x=>x.title));
+      }catch(e){clean();resolve([]);}
+    };
+    s.onerror=()=>{if(done)return;done=true;clean();resolve([]);};
+    s.src=`https://newsapi.eastmoney.com/kuaixun/v1/getlist_102_ajaxResult_15_1_.html?_=${Date.now()}`;
+    document.body.appendChild(s);
+    setTimeout(()=>{if(done)return;done=true;clean();resolve([]);},9000);
+  });
+}
+
+/* 技术指标 */
+function ema(arr,n){const k=2/(n+1);let p=arr[0];const o=[p];for(let i=1;i<arr.length;i++){p=arr[i]*k+p*(1-k);o.push(p);}return o;}
+function ma(arr,n){const o=[];for(let i=0;i<arr.length;i++){const s=arr.slice(Math.max(0,i-n+1),i+1);o.push(s.reduce((a,b)=>a+b,0)/s.length);}return o;}
+function rsi(closes,n=14){
+  if(closes.length<=n)return 50;let g=0,l=0;
+  for(let i=closes.length-n;i<closes.length;i++){const c=closes[i]-closes[i-1];if(c>=0)g+=c;else l-=c;}
+  return 100-100/(1+((g/n)/((l/n)||1e-9)));
+}
+function calcMACD(closes){
+  const e12=ema(closes,12),e26=ema(closes,26);
+  const dif=closes.map((_,i)=>e12[i]-e26[i]);const dea=ema(dif,9);
+  return {dif,dea,bar:dif.map((v,i)=>(v-dea[i])*2)};
+}
+
+/* ==================== 五维分析引擎 ==================== */
+function scoreFin(fin){
+  if(!fin||!fin.latest)return {score:50,data:'财报数据暂无',concl:'业绩面数据缺失，暂不评分（按中性问题处理）',detail:[]};
+  const {ystz,sjltz,roe}=fin.latest;
+  let s=50;const d=[];
+  if(ystz!==null){s+=clamp(ystz/8,-20,20);d.push('营收同比 '+(ystz>=0?'+':'')+fmt(ystz,1)+'%');}
+  if(sjltz!==null){s+=clamp(sjltz/8,-20,20);d.push('净利同比 '+(sjltz>=0?'+':'')+fmt(sjltz,1)+'%');}
+  if(roe!==null){s+=clamp((roe-10)*1.5,-12,15);d.push('ROE '+fmt(roe,1)+'%');}
+  s=clamp(Math.round(s),0,100);
+  let concl;
+  if(s>=65)concl='赚钱能力在增长：营收/利润同比为正、ROE 不错，公司当前经营景气。';
+  else if(s>=45)concl='业绩表现一般：增长动能有限，需要结合行业看是周期低谷还是竞争乏力。';
+  else concl='业绩承压：营收或利润同比下滑，亏损或低 ROE 会压制长期估值。';
+  return {score:s,data:d.join(' · ')||'暂无关键字段',concl,detail:d,date:fin.latest.date};
+}
+function scoreTech(kline){
+  if(!kline||kline.close.length<30)return {score:50,data:'K线数据暂无',concl:'技术面数据缺失，暂不评分',detail:[]};
+  const c=kline.close;const m5=ma(c,5),m20=ma(c,20),m60=ma(c,60);
+  const last=c.length-1;const price=c[last];
+  const macd=calcMACD(c),r=rsi(c);
+  let s=50;const d=[];
+  const arr5=m5[last],arr20=m20[last],arr60=m60[last];
+  if(price>arr5&&arr5>arr20){s+=12;d.push('均线多头排列');}
+  else if(price<arr5&&arr5<arr20){s-=12;d.push('均线空头排列');}
+  else d.push('均线纠缠');
+  if(macd.bar[last]>0&&macd.bar[last-1]<=0){s+=10;d.push('MACD 金叉');}
+  else if(macd.bar[last]<0&&macd.bar[last-1]>=0){s-=10;d.push('MACD 死叉');}
+  else d.push(macd.bar[last]>0?'MACD 红柱':'MACD 绿柱');
+  if(r>70){s-=8;d.push('RSI 超买 '+fmt(r,0));}
+  else if(r<30){s-=5;d.push('RSI 超卖 '+fmt(r,0));}
+  else d.push('RSI '+fmt(r,0)+' 中性');
+  const hi=Math.max(...c.slice(-60)),lo=Math.min(...c.slice(-60));
+  const pos=(price-lo)/(hi-lo||1)*100;
+  s+=clamp((pos-50)/5,-10,10);
+  d.push('价位处于近60日 '+fmt(pos,0)+'% 分位');
+  s=clamp(Math.round(s),0,100);
+  let concl;
+  if(s>=65)concl='技术形态偏强：趋势向上、动能指标配合，但要注意追高与回调风险。';
+  else if(s>=45)concl='技术形态中性：方向不够明确，等待趋势明朗比猜顶摸底更稳妥。';
+  else concl='技术形态偏弱：趋势向下或动能转差，下跌趋势中「便宜」可能变得更便宜。';
+  return {score:s,data:d.join(' · '),concl,detail:d,ma5:arr5,ma20:arr20,ma60:arr60,rsi:r};
+}
+function scoreFund(flow,quote,kline){
+  const d=[];let s=50;let hasFlow=false;
+  if(flow&&flow.daily&&flow.daily.length){
+    hasFlow=true;
+    const net=flow.sum;
+    const pct=quote&&quote.fcap?net/quote.fcap*100:0;
+    s+=clamp(net/2e7,-20,20);
+    d.push('近5日主力净流入 '+(net>=0?'+':'')+fmt(net/1e8,2)+'亿'+(quote&&quote.fcap?'（占流通市值 '+fmt(pct,2)+'%）':''));
+  }else{
+    d.push('主力资金流数据暂无（接口限频）');
+    if(kline&&kline.vol.length>10){
+      const v5=kline.vol.slice(-5).reduce((a,b)=>a+b,0)/5;
+      const v20=kline.vol.slice(-20).reduce((a,b)=>a+b,0)/20;
+      const ratio=v20?v5/v20:1;
+      s+=clamp((ratio-1)*20,-10,10);
+      d.push('用成交量替代：近5日均量/近20日均量 = '+fmt(ratio,2));
+    }
+  }
+  if(quote&&quote.turnover>0){
+    if(quote.turnover>15){s-=6;d.push('换手率偏高 '+fmt(quote.turnover,1)+'%');}
+    else if(quote.turnover<1){s-=3;d.push('换手率偏低 '+fmt(quote.turnover,1)+'%');}
+    else d.push('换手率 '+fmt(quote.turnover,1)+'%');
+  }
+  s=clamp(Math.round(s),0,100);
+  let concl;
+  if(!hasFlow)concl='资金面只能间接观察：主力资金流接口限频，这里用成交量变化替代，可信度较低。';
+  else if(s>=65)concl='资金在流入：主力净买入推动，但资金流向天天变，不能当成长期依据。';
+  else if(s>=45)concl='资金面中性：进出基本平衡，缺乏明显推动力。';
+  else concl='资金在流出：主力净卖出，短期抛压较大。';
+  return {score:s,data:d.join(' · '),concl,detail:d,hasFlow};
+}
+function scoreVal(quote,fin){
+  if(!quote)return {score:50,data:'估值数据暂无',concl:'估值数据缺失，暂不评分',detail:[]};
+  const d=[];let s=50;
+  const pe=quote.pe_ttm,pb=quote.pb;
+  if(pe>0&&isFinite(pe)){
+    if(pe>60){s-=18;d.push('PE(TTM) '+fmt(pe,1)+' 偏高');}
+    else if(pe>30){s-=8;d.push('PE(TTM) '+fmt(pe,1)+' 中等偏高');}
+    else if(pe<15){s+=10;d.push('PE(TTM) '+fmt(pe,1)+' 较低');}
+    else d.push('PE(TTM) '+fmt(pe,1));
+  }else d.push('PE 为负或暂无（亏损公司）');
+  if(pb>0&&isFinite(pb)){
+    if(pb>8){s-=12;d.push('PB '+fmt(pb,1)+' 偏高');}
+    else if(pb<2){s+=8;d.push('PB '+fmt(pb,1)+' 较低');}
+    else d.push('PB '+fmt(pb,1));
+  }
+  if(fin&&fin.latest&&fin.latest.sjltz!==null&&pe>0&&fin.latest.sjltz>30){
+    s+=8;d.push('高增长可部分消化高估值');
+  }
+  s=clamp(Math.round(s),0,100);
+  let concl;
+  if(s>=65)concl='估值相对合理：PE/PB 处在可接受区间，安全边际相对高。';
+  else if(s>=45)concl='估值中性：贵不贵要结合成长性和行业特点，不能只看数字。';
+  else concl='估值偏高：高 PE/PB 意味着市场预期很高，一旦业绩不及预期容易回调。';
+  return {score:s,data:d.join(' · '),concl,detail:d,pe,pb};
+}
+function scoreNews(notices){
+  if(!notices||!notices.length)return {score:50,data:'暂无近期公告',concl:'消息面无明确信号，按中性处理',detail:[],signals:[]};
+  let s=50;const d=[],signals=[];
+  const good=/(增持|回购|中标|合同|业绩预增|扭亏|突破|获批|涨停|合作|分红)/;
+  const bad=/(减持|解禁|亏损|业绩预减|退市|处罚|调查|诉讼|违规|质押|风险警示)/;
+  notices.slice(0,5).forEach(n=>{
+    const g=good.test(n.title),b=bad.test(n.title);
+    if(g){s+=5;signals.push({type:'正面',title:n.title,date:n.date});}
+    else if(b){s-=7;signals.push({type:'负面',title:n.title,date:n.date});}
+  });
+  s=clamp(Math.round(s),0,100);
+  d.push('近期公告 '+notices.length+' 条，正面 '+signals.filter(x=>x.type==='正面').length+' / 负面 '+signals.filter(x=>x.type==='负面').length);
+  let concl=s>=60?'近期公告偏正面，但公告标题只是线索，要读全文才知道真实影响。':s<=40?'近期公告偏负面，注意相关风险。':'公告面没有明显偏向，中性看待。';
+  return {score:s,data:d.join(' · '),concl,detail:d,signals};
+}
+
+const DIM_META=[
+  {key:'fin',name:'业绩面',icon:'📊',teachTitle:'营收、净利、ROE 分别说明什么？',teach:'<b>营收同比</b>看生意规模有没有变大；<b>净利同比</b>看赚的钱有没有变多（比营收更重要）；<b>ROE（净资产收益率）</b>看公司用股东的钱赚钱的效率，长期 15% 以上算优秀。<p>坑：单季度数据波动大，要看连续几个季度；增长也可能是并表或一次性收益带来的。</p>'},
+  {key:'tech',name:'技术面',icon:'📈',teachTitle:'均线、MACD、RSI 怎么看？',teach:'<b>均线多头排列</b>（短期在长期上方）说明趋势向上；<b>MACD 金叉</b>是动能转强的信号；<b>RSI</b> 超过 70 算超买、低于 30 算超卖。<p>坑：技术指标是「跟随」不是「预测」，震荡市里金叉死叉会反复失效。</p>'},
+  {key:'fund',name:'资金面',icon:'💰',teachTitle:'为什么主力资金流向重要？',teach:'股价短期由买卖力量决定。<b>主力净流入</b>说明大资金在买，往往推动上涨。<p>坑：资金流只代表过去，且统计口径不同差异很大；限频时用成交量变化替代，可靠性明显下降。</p>'},
+  {key:'val',name:'估值面',icon:'⚖️',teachTitle:'PE 和 PB 到底贵不贵？',teach:'<b>PE（市盈率）</b>= 股价 ÷ 每股收益，可理解为「按当前利润多少年回本」；<b>PB（市净率）</b>= 股价 ÷ 每股净资产。<p>坑：不同行业合理区间差很多（银行 PE 常 5 倍，科技股 50 倍也常见），必须同业比较；亏损公司 PE 无意义。</p>'},
+  {key:'news',name:'消息面',icon:'📰',teachTitle:'公告标题怎么快速判断好坏？',teach:'增持、回购、中标、业绩预增通常偏正面；减持、解禁、亏损、处罚通常偏负面。<p>坑：标题只是线索，「利好出尽是利空」也常见——消息公布前股价可能已经涨过了。</p>'}
+];
+
+function renderDimGrid(scores){
+  const el=document.getElementById('dimGrid');
+  el.innerHTML=DIM_META.map(m=>{
+    const s=scores[m.key]||{score:50,data:'--',concl:'--'};
+    const color=s.score>=65?'var(--up)':s.score<=40?'var(--down)':'var(--blue)';
+    return `<div class="dim">
+      <div class="dim-head"><div class="dim-title">${m.icon} ${m.name}</div><div class="dim-score" style="color:${color}">${s.score}</div></div>
+      <div class="bar"><i style="width:${s.score}%;background:${color}"></i></div>
+      <div class="dim-data">${s.data}</div>
+      <div class="dim-concl">${s.concl}</div>
+      <details class="teach"><summary>为什么看这些？${m.teachTitle}</summary><p>${m.teach}</p></details>
+    </div>`;
+  }).join('');
+}
+function renderConclusion(scores,total){
+  const lean=total>=65?{t:'偏多',c:'tag red'}:total<=40?{t:'偏空',c:'tag green'}:{t:'观望',c:'tag amber'};
+  const risk=total>=70||total<=30?{t:'较高风险',c:'tag red'}:{t:'中等风险',c:'tag amber'};
+  document.getElementById('totalScore').textContent=total;
+  document.getElementById('leanTag').className=lean.c;document.getElementById('leanTag').textContent='操作倾向参考：'+lean.t;
+  document.getElementById('riskTag').className=risk.c;document.getElementById('riskTag').textContent='风险等级：'+risk.t;
+  document.getElementById('scoreSummary').textContent='综合评分由五个维度等权平均得出。它帮你快速定位「这家公司现在大概什么状态」，但每个数字背后的原因比分数本身更重要——展开每块的「为什么看这些」认真读。';
+  const sorted=DIM_META.map(m=>({name:m.name,s:scores[m.key].score,concl:scores[m.key].concl})).sort((a,b)=>b.s-a.s);
+  document.getElementById('basisList').innerHTML='<li><b>最强的一环：</b>'+sorted[0].name+'（'+sorted[0].s+'分）—— '+sorted[0].concl+'</li><li><b>最弱的一环：</b>'+sorted[4].name+'（'+sorted[4].s+'分）—— '+sorted[4].concl+'</li><li><b>提醒：</b>单一维度好不代表能买，五个维度互相印证才有意义。</li>';
+  document.getElementById('scoreBasis').style.display='block';
+}
+function drawKline(kline){
+  const el=document.getElementById('klineChart');if(!el||!window.echarts)return;
+  if(el.clientWidth===0){requestAnimationFrame(()=>drawKline(kline));return;}
+  const old=echarts.getInstanceByDom(el);if(old)old.dispose();
+  const chart=echarts.init(el);
+  const c=kline.close;
+  chart.setOption({
+    grid:{left:48,right:16,top:20,bottom:30},
+    tooltip:{trigger:'axis'},
+    xAxis:{type:'category',data:kline.dates,axisLabel:{fontSize:10}},
+    yAxis:{scale:true,splitLine:{lineStyle:{color:'#eee'}},axisLabel:{fontSize:10}},
+    series:[
+      {name:'收盘价',type:'line',data:c,showSymbol:false,lineStyle:{color:'#2563eb',width:2},
+        areaStyle:{color:'rgba(37,99,235,0.08)'}},
+      {name:'MA20',type:'line',data:ma(c,20).map(v=>+v.toFixed(2)),showSymbol:false,lineStyle:{color:'#d97706',width:1}}
+    ]
+  });
+  window.addEventListener('resize',()=>chart.resize());
+}
+
+let lastResult=null;
+async function analyze(code){
+  if(!/^\d{6}$/.test(code)){alert('请输入 6 位股票代码');return;}
+  const btn=document.getElementById('analyzeBtn');
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span>分析中…';
+  document.getElementById('diagResult').style.display='none';
+  document.getElementById('diagPlaceholder').style.display='none';
+  try{
+    const secid=resolveSecid(code);
+    const [quote,kline,fin,flow,profile,notices]=await Promise.all([
+      fetchQuote(secid),fetchKline(secid),fetchFin(code),fetchFlow(secid),fetchProfile(code),fetchNotices(code)
+    ]);
+    document.getElementById('qName').textContent=quote.name||code;
+    document.getElementById('qCode').textContent=quote.code||code;
+    document.getElementById('qIndustry').textContent=(profile&&profile.industry)||'行业暂无';
+    document.getElementById('qPrice').textContent=fmt(quote.price);
+    const chg=quote.yclose?(quote.price-quote.yclose)/quote.yclose*100:0;
+    document.getElementById('qPrice').className='price '+(chg>=0?'up':'down');
+    document.getElementById('qChange').textContent=(chg>=0?'+':'')+fmt(chg,2)+'%  '+(chg>=0?'上涨':'下跌');
+    document.getElementById('qChange').className=chg>=0?'up':'down';
+    const concepts=(quote.concepts||'').split(/[;；,，、|]+/).filter(Boolean).slice(0,8);
+    document.getElementById('qConcepts').innerHTML=concepts.length?concepts.map(c=>'<span class="tag blue">'+c+'</span>').join(''):'<span class="muted">概念标签暂无</span>';
+    const scores={fin:scoreFin(fin),tech:scoreTech(kline),fund:scoreFund(flow,quote,kline),val:scoreVal(quote,fin),news:scoreNews(notices)};
+    const total=Math.round(DIM_META.reduce((a,m)=>a+scores[m.key].score,0)/DIM_META.length);
+    renderDimGrid(scores);renderConclusion(scores,total);
+    document.getElementById('diagResult').style.display='block';
+    // ECharts 必须在容器可见后初始化，否则宽度=0 图表空白
+    requestAnimationFrame(()=>drawKline(kline));
+    lastResult={code,quote,scores,total};
+  }catch(e){
+    console.error(e);
+    document.getElementById('diagPlaceholder').style.display='block';
+    document.getElementById('diagPlaceholder').innerHTML='诊断失败：'+e.message+'。可能是接口限频，请稍后重试。';
+  }finally{btn.disabled=false;btn.textContent='开始诊断';}
+}
+
+/* ==================== 消息面解读 ==================== */
+/* 内置事件规则库：常见政策/事件 → 影响方向与教学。离线可用 */
+const EVENT_RULES=[
+  {name:'降准 / 降息 / 流动性宽松',re:/降准|降息|存款准备金|准备金率|下调存款|流动性宽松|释放长期资金|公开市场操作|逆回购|MLF|LPR下调|货币政策/i,
+   type:'货币政策',good:'券商、银行、地产、基建等高负债/高弹性行业',bad:'存款类业务占比高的银行（利差收窄）',chain:'资金面宽松→融资成本下降→企业投资意愿上升→股市流动性改善',
+   teach:'降准=银行少交准备金、可贷资金变多；降息=借钱更便宜。利好顺序通常是：券商（成交量放大）→地产（贷款便宜）→成长股（估值分母下降）。注意：利好常在预期阶段兑现，真落地反而可能「见光死」。'},
+  {name:'加息 / 收紧流动性',re:/加息|收紧流动性|提高准备金率|通胀高企|美联储缩表/i,
+   type:'货币政策',good:'银行（利差扩大）、现金充裕的公司',bad:'高估值成长股、地产、高负债企业',chain:'资金成本上升→估值分母变大→高PE股票承压→压制风险偏好',
+   teach:'加息对股市整体偏空，尤其杀估值——越贵的股票跌得越可能多。银行反而可能受益于利差扩大。'},
+  {name:'新能源车 / 电池 / 充电桩政策',re:/新能源汽车|新能源车|电动车|充电桩|购置税减免|电池|固态电池|锂电池|储能/i,
+   type:'产业政策',good:'整车、动力电池、锂矿、充电桩、储能产业链',bad:'传统燃油车、老旧产能',chain:'政策刺激需求→销量上升→上游材料与零部件订单增加→产业链景气传导',
+   teach:'看政策利好要顺着产业链想：终端销量起量→电池需求→锂/钴等上游材料。越靠上游弹性越大，但周期性也越强。'},
+  {name:'半导体 / 芯片 / 国产替代',re:/半导体|芯片|集成电路|国产替代|光刻机|制裁|出口管制|断供|台积电/i,
+   type:'产业 / 地缘',good:'半导体设备、材料、EDA、国产芯片设计',bad:'依赖进口芯片的终端制造、出口受限企业',chain:'外部限制→倒逼国产替代→国内设备/材料厂商获得订单与验证机会',
+   teach:'制裁类消息对本国产业链往往「危中有机」：短期情绪利空，中期利好国产替代厂商。关键看国内企业能否真的接住订单。'},
+  {name:'医药集采 / 医保谈判',re:/集采|医保谈判|带量采购|药品降价|医保目录/i,
+   type:'医药政策',good:'创新药、CXO、医疗器械龙头（进口替代）',bad:'仿制药、高值耗材、依赖单一品种的药企',chain:'降价压缩仿制药利润→倒逼药企转向创新→创新药与研发服务商受益',
+   teach:'集采的核心是「以量换价」。仿制药降价压力大，但创新药因专利保护受冲击小。看医药政策要分清是利好创新还是利好仿制。'},
+  {name:'房地产政策放松',re:/房地产|楼市|限购放松|首付比例|房贷利率|保交楼|住房|万科|恒大/i,
+   type:'产业政策',good:'地产开发商、建材、家居、家电、物业',bad:'——',chain:'购房门槛降低→成交量回升→地产现金流改善→带动上下游家电家居需求',
+   teach:'地产是产业链最长的行业之一。政策放松先利好开发商销售，再传导到建材、家居、家电。但销售数据能否持续回升才是关键。'},
+  {name:'AI / 算力 / 数字经济',re:/人工智能|大模型|生成式|算力|GPU|数据中心|光模块|AI芯片|AI应用|数字经济|ChatGPT|A股.*AI|AI.*(投资|产业|应用|芯片)/i,
+   type:'产业趋势',good:'算力芯片、光模块、服务器、数据中心、应用软件',bad:'被AI替代的重复性岗位相关业务',chain:'模型能力提升→算力需求暴增→硬件订单→应用生态繁荣',
+   teach:'AI 是本轮最强的产业趋势之一。看这类消息要区分「卖铲子的」（算力硬件，业绩先兑现）和「淘金的」（应用，兑现慢但空间大）。'},
+  {name:'业绩预增 / 超预期',re:/业绩预增|净利润增长|超预期|扭亏为盈|业绩大幅增长|营收大幅增长|创历史新高/i,
+   type:'公司业绩',good:'发布公告的公司本身及其产业链伙伴',bad:'——',chain:'业绩超预期→市场上调盈利预测→估值切换→股价重估',
+   teach:'业绩是股价长期的根本驱动。但要注意「预期差」：增长 50% 如果市场预期 80%，照样跌。关键看是否超预期。'},
+  {name:'业绩预减 / 亏损',re:/业绩预减|净利润下降|亏损|由盈转亏|大幅下滑|暴雷/i,
+   type:'公司业绩',good:'——',bad:'发布公告的公司本身',chain:'业绩不及预期→盈利预测下调→估值下杀→股价承压',
+   teach:'业绩暴雷往往提前有征兆：应收账款激增、存货高企、现金流恶化。财报三张表能帮你提前发现。'},
+  {name:'回购 / 增持',re:/回购|增持|大股东买入|员工持股/i,
+   type:'公司行为',good:'实施回购/增持的公司',bad:'——',chain:'真金白银买入→传递管理层信心→减少流通筹码→供需改善',
+   teach:'回购注销比回购用于股权激励更实在（真正减少股本）。要看回购金额占比、是否真金白银执行，别只听公告。'},
+  {name:'减持 / 解禁',re:/减持|解禁|限售股上市|大股东套现|清仓式减持/i,
+   type:'公司行为',good:'——',bad:'涉及减持/解禁的公司',chain:'供给增加→短期抛压→股价承压',
+   teach:'解禁不等于一定减持，但解禁前市场往往提前反应。看解禁规模占总股本比例，比例越大压力越大。'},
+  {name:'大宗商品涨价',re:/涨价|价格上涨|供需紧张|停产|限产|锂价|硅价|猪价|油价上涨|铜价/i,
+   type:'行业周期',good:'上游资源/原材料生产企业',bad:'下游用这些原料的制造企业（成本上升）',chain:'供给收缩或需求增加→价格上涨→上游利润弹性大→下游成本承压',
+   teach:'涨价利好上游、利空下游，这是产业链的基本逻辑。但周期品价格涨到高位后往往伴随产能扩张，随后价格回落。'},
+  {name:'地缘冲突 / 避险',re:/战争|冲突|地缘|避险|黄金|军工|制裁|恐怖袭击/i,
+   type:'宏观事件',good:'黄金、军工、石油、避险资产',bad:'航空、旅游、出口受影响行业',chain:'不确定性上升→资金涌向避险资产→风险资产承压',
+   teach:'避险是短期情绪驱动，持续性取决于事件演化。军工和黄金的逻辑不同：军工看订单，黄金看实际利率和避险需求。'},
+  {name:'消费刺激 / 促消费',re:/促消费|消费券|补贴|以旧换新|消费复苏|零售|餐饮|旅游/i,
+   type:'产业政策',good:'家电、汽车、零售、餐饮、旅游、白酒',bad:'——',chain:'补贴降低购买成本→需求释放→终端销售增长→品牌与渠道受益',
+   teach:'消费刺激的效果看「有没有真金白银」和「是否可持续」。一次性的消费券只能带来短期脉冲。'},
+  {name:'碳中和 / 环保',re:/碳中和|碳达峰|双碳|环保|光伏|风电|绿电|碳排放/i,
+   type:'产业政策',good:'光伏、风电、储能、环保、绿电运营商',bad:'高耗能、高排放行业',chain:'政策约束排放→新能源需求上升→传统高耗能产能受限',
+   teach:'碳中和是长周期趋势，但中间会有产能过剩的阵痛（如光伏）。看这类消息要区分「长期方向」和「短期供需」。'},
+  {name:'消费电子 / 面板 / 显示技术',re:/电视|面板|Mini\s*LED|OLED|LCD|出货量|显示|手机出货|消费电子|折叠屏/i,
+   type:'行业数据',good:'Mini LED/OLED 等新技术产业链、高端面板',bad:'传统整机、低端面板产能',chain:'传统需求下滑→但新技术渗透率提升→产业链结构性分化',
+   teach:'一条消息里可能同时有好有坏：整体出货下滑是利空，新技术渗透率翻倍是利好。学会把「总量下滑」和「结构升级」拆成两条线——机会往往在结构变化里，而不是总量里。'},
+  {name:'光伏 / 硅料 / 组件',re:/光伏|硅料|硅片|组件|电池片|多晶硅|逆变器/i,
+   type:'行业周期',good:'产能稀缺环节、龙头一体化企业',bad:'过剩环节、二线厂商',chain:'需求增长或供给收缩→价格企稳→龙头率先受益',
+   teach:'光伏是典型的周期成长行业：长期需求向上，但阶段性产能过剩会杀价格。看消息要分清是「需求端利好」还是「供给端出清」。'},
+  {name:'汽车 / 销量数据',re:/汽车销量|整车|车市|销量同比|交付量|造车新势力/i,
+   type:'行业数据',good:'销量增长的车企及其供应链',bad:'销量下滑的车企、老旧产能',chain:'销量增长→产能利用率提升→规模效应→利润改善',
+   teach:'看销量要看「同比」（比去年）和「环比」（比上月）。同比看趋势，环比看当下的边际变化，后者往往更灵敏。'},
+  {name:'医药 / 创新药',re:/创新药|医药|疫苗|医疗器械|CXO|临床|新药获批/i,
+   type:'行业事件',good:'研发管线的药企、CXO 服务商',bad:'同类竞品、仿制药企',chain:'研发突破或获批→商业化空间打开→估值重估',
+   teach:'医药看管线、看临床进度、看商业化能力。一个获批消息对不同公司影响完全不同——对原创者是利好，对竞品是利空。'},
+  {name:'白酒 / 消费品牌',re:/白酒|茅台|五粮液|酒企|提价|终端动销|库存/i,
+   type:'行业数据',good:'动销良好、提价能力强的品牌',bad:'库存高企、动销疲软的酒企',chain:'动销顺畅→渠道库存下降→提价预期→利润弹性',
+   teach:'白酒看动销（真实卖出）和库存（渠道压货）。财报好看但渠道库存高企，往往是隐患。'},
+  {name:'券商 / 银行 / 金融',re:/券商|证券公司|银行|保险|金融|IPO|再融资|印花税/i,
+   type:'行业政策',good:'头部券商、 commissions 弹性标的',bad:'中小金融机构',chain:'市场活跃度提升→经纪/两融收入增长→券商业绩弹性',
+   teach:'券商是「牛市旗手」，业绩与市场成交量高度相关。看券商消息先看市场成交是否活跃。'},
+  {name:'航空 / 旅游 / 出行',re:/航空|机场|旅游|出行|航班|客座率|酒店/i,
+   type:'行业数据',good:'需求恢复的航司、机场、OTA平台',bad:'——',chain:'出行需求回升→客座率提升→票价坚挺→盈利改善',
+   teach:'出行链受油价、汇率、假期影响大。看客座率比看客流绝对值更有意义。'},
+  {name:'机器人 / 智能制造',re:/机器人|人形机器人|自动化|智能制造|减速器|伺服/i,
+   type:'产业趋势',good:'核心零部件（减速器/伺服/传感器）、整机厂商',bad:'被自动化替代的劳动密集型制造',chain:'技术成熟+成本下降→商业化落地→零部件需求先起量',
+   teach:'机器人产业里，核心零部件往往比整机更早受益，也更具技术壁垒。看消息要分清是「概念炒作」还是「真实订单」。'}
+];
+
+/* 通用推理：没命中精确规则时，从「行业词 + 涨跌词」推导方向 */
+const INDUSTRY_WORDS=[
+  {re:/光伏|硅料|组件|电池片|逆变器/,name:'光伏'},
+  {re:/半导体|芯片|晶圆|存储|封测/,name:'半导体'},
+  {re:/新能源车|电动车|动力电池|充电桩|锂电/,name:'新能源车'},
+  {re:/医药|创新药|疫苗|医疗器械|CXO/,name:'医药'},
+  {re:/白酒|啤酒|食品|饮料|餐饮/,name:'食品饮料'},
+  {re:/银行|券商|保险|金融|信托/,name:'金融'},
+  {re:/房地产|地产|楼市|建材|家居/,name:'地产链'},
+  {re:/煤炭|钢铁|有色|铜|铝|锂|稀土|黄金/,name:'周期资源'},
+  {re:/家电|电视|面板|手机|消费电子|电脑/,name:'消费电子'},
+  {re:/AI|人工智能|算力|大模型|数据中心|光模块/,name:'算力/AI'},
+  {re:/机器人|自动化|智能制造|工程机械/,name:'高端制造'},
+  {re:/航空|旅游|酒店|机场|免税/,name:'出行链'},
+  {re:/游戏|影视|传媒|票房|短视频/,name:'传媒娱乐'},
+  {re:/农业|种业|养殖|猪肉|粮食/,name:'农业'},
+  {re:/军工|航天|船舶|国防/,name:'军工'},
+  {re:/石油|天然气|油价|油服/,name:'油气'},
+  {re:/电商|零售|物流|快递/,name:'商贸零售'},
+  {re:/教育|培训|职教/,name:'教育'}
+];
+const UP_WORDS=/增长|上升|上涨|提升|翻倍|创新高|回暖|复苏|扩大|增加|超预期|突破|放量|订单|中标|获批|预增|扭亏|反弹/;
+const DOWN_WORDS=/下滑|下降|下跌|萎缩|减少|走低|疲软|低迷|减产|裁员|亏损|放缓|不及预期|承压|遇冷|回落|预减|暴雷/;
+
+function decodeGeneric(text){
+  const inds=INDUSTRY_WORDS.filter(x=>x.re.test(text)).map(x=>x.name);
+  const up=UP_WORDS.test(text),down=DOWN_WORDS.test(text);
+  if(!inds.length&&!up&&!down)return null;
+  const who=inds.length?inds.slice(0,3).join('、'):'消息涉及的行业';
+  let good='无明显利好方向',bad='无明显利空方向',chain='',teach='';
+  if(up&&down){
+    good='消息中「增长/提升」指向的环节（如 '+who+' 中的细分领域）';
+    bad='消息中「下滑/回落」指向的环节';
+    chain='同一条消息里好坏并存 → 市场会区分对待，看哪一方占主导';
+    teach='这条消息同时出现了变好和变差的信号。<b>关键是拆开看</b>：哪个是总量、哪个是结构？哪个是当下、哪个是预期？市场往往奖励结构性的好消息，惩罚总量性的坏消息。';
+  }else if(up){
+    good=who+'及其产业链上下游';
+    bad='——';
+    chain='消息指向改善 → 需求/价格/订单上行 → 相关公司盈利预期改善';
+    teach='看到「增长/提升」类消息，别只记结论，顺着产业链问：谁最直接受益？上游还是下游？这个改善是一次性的还是持续的？';
+  }else if(down){
+    good='——';
+    bad=who+'及其产业链';
+    chain='消息指向恶化 → 需求/价格/订单下行 → 相关公司盈利预期下修';
+    teach='看到「下滑/回落」类消息，先问：是行业性的还是这家公司特有的？是短期波动还是趋势反转？行业性下滑里，龙头往往比小公司更能扛。';
+  }else{
+    good=who+'中受益于该变化的方向';
+    bad=who+'中受损的方向';
+    chain='需结合具体行业判断 → 建议填入大模型 Key 获取更精准解读';
+    teach='这条消息提到了具体行业，但没有明显的涨跌方向。<b>新手思考框架</b>：①这事影响的是成本还是需求？②利好产业链哪一端？③市场之前预期到了吗？';
+  }
+  return {matched:['通用推理'],type:(inds.length?inds.slice(0,2).join('/'):'综合')+' · 方向推断',good,bad,chain,teach};
+}
+
+function decodeByRules(text){
+  const hits=[];
+  EVENT_RULES.forEach(r=>{if(r.re.test(text))hits.push(r);});
+  if(!hits.length)return decodeGeneric(text);
+  // 取匹配度最高的 2 条
+  const top=hits.slice(0,2);
+  return {
+    matched:top.map(r=>r.name),
+    type:top.map(r=>r.type).join(' / '),
+    good:top.map(r=>r.good).join('；'),
+    bad:top.map(r=>r.bad).filter(x=>x&&x!=='——').join('；')||'无明显利空方向',
+    chain:top.map(r=>r.chain).join(' → '),
+    teach:top.map(r=>r.teach).join('<br><br>')
+  };
+}
+async function decodeByLLM(text,key){
+  const prompt=`你是一位耐心的投资导师，正在教一个零基础新手。请分析下面这条财经消息，用简洁中文输出四部分（每部分2-3句）：
+1. 消息类型：属于政策/行业/公司/宏观哪一类
+2. 利好什么：具体行业或环节，并说明为什么
+3. 利空什么：具体行业或环节，并说明为什么（没有就写"无明显利空"）
+4. 推演教学：教新手这类消息该如何思考，而不是只记结论
+最后加一句风险提示：消息面只是参考，股价往往提前反映预期。
+
+消息内容：${text}`;
+  const r=await fetch('https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',{
+    method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+    body:JSON.stringify({model:'qwen-turbo',messages:[{role:'user',content:prompt}],temperature:0.3})
+  });
+  if(!r.ok)throw new Error('模型调用失败 '+r.status);
+  const d=await r.json();
+  return {llmText:d.choices[0].message.content,matched:['模型解读'],type:'由模型判断'};
+}
+function renderDecode(res,text){
+  const el=document.getElementById('newsResult');el.style.display='block';
+  if(res.llmText){
+    el.innerHTML=`<div class="result-box"><h3>解读结果 <span class="tag blue">模型解读</span></h3>
+      <div style="white-space:pre-wrap;font-size:13px;line-height:1.8">${escapeHtml(res.llmText)}</div></div>`;
+    return;
+  }
+  el.innerHTML=`<div class="result-box">
+    <h3>解读结果 <span class="tag blue">${res.matched.join(' + ')}</span></h3>
+    <div class="sect"><b>消息类型</b>${res.type}</div>
+    <div class="sect"><b>✅ 利好什么</b><span class="up">${res.good}</span></div>
+    <div class="sect"><b>⚠️ 利空什么</b><span class="down">${res.bad}</span></div>
+    <div class="sect"><b>🔗 影响链条</b>${res.chain}</div>
+    <div class="note"><b>教你推演：</b>${res.teach}</div>
+    <div class="warn">消息面只是参考。股价往往提前反映预期，消息公布时可能已经涨过或跌过（「利好出尽是利空」）。请结合基本面、估值一起看，不要单凭一条消息做决定。</div>
+  </div>`;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+async function doDecode(text){
+  if(!text.trim())return;
+  const btn=document.getElementById('decodeBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span>解读中…';
+  const key=(localStorage.getItem('li_api_key')||'').trim();
+  try{
+    let res=null;
+    if(key){try{res=await decodeByLLM(text,key);}catch(e){console.warn(e);}}
+    if(!res)res=decodeByRules(text);
+    if(!res){
+      document.getElementById('newsResult').style.display='block';
+      document.getElementById('newsResult').innerHTML=`<div class="result-box">
+        <h3>这条消息规则库没覆盖 <span class="tag amber">新手思考框架</span></h3>
+        <div class="muted" style="margin-bottom:10px">没识别不代表没价值。你可以按这四个问题自己推演：</div>
+        <div class="sect"><b>① 影响的是成本还是需求？</b>成本下降/需求上升通常偏利好，反过来偏利空。</div>
+        <div class="sect"><b>② 利好产业链哪一端？</b>上游原材料、中游制造、下游品牌，受益顺序和弹性都不同。</div>
+        <div class="sect"><b>③ 是短期一次性还是长期趋势？</b>一次性补贴是脉冲，产业趋势才有持续性。</div>
+        <div class="sect"><b>④ 市场之前预期到了吗？</b>「利好出尽是利空」——已经涨过的消息，公布时反而可能跌。</div>
+        <div class="warn">想让工具直接给结论？展开上面的「高级」填一个大模型 Key，就能解读任何消息。</div>
+      </div>`;
+      return;
+    }
+    renderDecode(res,text);
+  }finally{btn.disabled=false;btn.textContent='解读这条消息';}
+}
+async function loadNews(){
+  const st=document.getElementById('newsStatus');const list=document.getElementById('newsList');
+  st.innerHTML='<span class="spin"></span>多源抓取中…';
+  const [sina,em]=await Promise.all([fetchSinaNews(),fetchEmNews()]);
+  const all=[...sina,...em].slice(0,20);
+  if(!all.length){
+    list.innerHTML='<div class="empty">实时新闻接口暂时拿不到数据（可能被限频或拦截）。可以用下面的「手动解读」框，把消息粘进来照样分析。</div>';
+    st.textContent='自动抓取暂无数据 · 请用手动解读';return;
+  }
+  window._newsCache=all;
+  list.innerHTML=all.map((n,i)=>`<div class="news-item" data-i="${i}"><div class="t">${escapeHtml(n.title)}</div><div class="m">${n.src} · ${escapeHtml(n.time||'')}</div></div>`).join('');
+  st.textContent='共 '+all.length+' 条 · 点任意一条看解读';
+  list.querySelectorAll('.news-item').forEach(el=>{
+    el.onclick=()=>{
+      const n=window._newsCache[+el.dataset.i];
+      document.getElementById('newsInput').value=n.title;
+      doDecode(n.title);
+      document.getElementById('page-news').scrollIntoView({behavior:'smooth',block:'start'});
+    };
+  });
+}
+
+/* ==================== 学习路径（7 节） ==================== */
+const COURSES=[
+  {id:1,title:'第1节 · K线与趋势：看懂价格在说什么',desc:'从最基础的红绿K线开始',
+   body:`<p>一根K线包含四个价格：<b>开盘、收盘、最高、最低</b>。收盘价高于开盘价是阳线（A股习惯用红色表示上涨），反之是阴线（绿色表示下跌）。</p>
+   <p>把一段时间的K线连起来，就看出<b>趋势</b>：低点不断抬高、高点不断抬高是上升趋势；反过来是下降趋势。</p>
+   <div class="note"><b>新手最容易犯的错：</b>盯着一天的涨跌做决定。一天的价格是噪音，趋势才是信号。</div>
+   <p>成交量是K线的「配合度」：价格上涨且放量，说明买盘真实；价格上涨但缩量，可能是虚涨。</p>`,
+   quiz:[{q:'收盘价高于开盘价，A股K线通常显示为什么颜色？',opts:['绿色','红色','黑色'],a:1,why:'A股习惯红涨绿跌，与欧美相反。'},
+         {q:'价格上涨但成交量萎缩，通常说明？',opts:['买盘强劲，可以继续追','上涨动力不足，需警惕','一定要跌'],a:1,why:'缩量上涨说明参与资金少，持续性存疑。'}]},
+  {id:2,title:'第2节 · 财报三张表：公司的体检报告',desc:'资产负债表、利润表、现金流量表',
+   body:`<p><b>利润表</b>：公司这段时间赚了多少钱。看营收、净利润、毛利率，以及它们的同比增速。</p>
+   <p><b>资产负债表</b>：公司家底。资产=负债+所有者权益。重点看负债率、应收账款、存货。</p>
+   <p><b>现金流量表</b>：真金白银的进出。<b>这是最重要的一张表</b>——利润可以修饰，现金流很难造假。</p>
+   <div class="note"><b>关键指标：</b>ROE（净资产收益率）长期>15%说明公司赚钱效率高；经营现金流净额长期为正，说明利润是真的。</div>
+   <p>危险信号：净利润增长但经营现金流为负（赚的是「白条」）；应收账款增速远超营收增速。</p>`,
+   quiz:[{q:'哪张表最难造假、最能看出利润质量？',opts:['利润表','资产负债表','现金流量表'],a:2,why:'现金流是真金白银，利润可以通过会计手段调节。'},
+         {q:'净利润增长但经营现金流为负，可能意味着？',opts:['公司发展很好','赚的是应收账款，钱没到账','行业景气'],a:1,why:'利润没变成现金，需要警惕回款风险。'}]},
+  {id:3,title:'第3节 · 均线、MACD、RSI：技术指标怎么用',desc:'指标是辅助，不是水晶球',
+   body:`<p><b>均线（MA）</b>：过去N天收盘价的平均值。MA5/MA20/MA60 分别代表短期、中期、长期趋势。价格在均线之上通常算强势。</p>
+   <p><b>MACD</b>：衡量趋势动能。DIF 上穿 DEA 叫「金叉」（偏多信号），下穿叫「死叉」（偏空信号）。柱状图由绿转红说明动能转强。</p>
+   <p><b>RSI</b>：0-100 之间，>70 算超买，<30 算超卖。但强势股可以长期超买，不能单凭 RSI 卖出。</p>
+   <div class="warn"><b>最重要的一句话：</b>指标是价格的「影子」，永远滞后于价格。它们帮你确认趋势，不能预测未来。震荡市里金叉死叉会反复失效。</div>`,
+   quiz:[{q:'MACD 金叉通常被看作什么信号？',opts:['偏多','偏空','无法判断'],a:0,why:'DIF上穿DEA说明动能转强，是偏多信号。'},
+         {q:'关于技术指标，正确的理解是？',opts:['能准确预测涨跌','是滞后指标，只能辅助确认','比财报更重要'],a:1,why:'指标由价格计算得来，本质滞后。'}]},
+  {id:4,title:'第4节 · 资金流向：钱往哪里走',desc:'主力资金、换手率、龙虎榜',
+   body:`<p><b>主力净流入</b>：大单买入减去大单卖出。持续净流入通常说明机构在增仓。</p>
+   <p><b>换手率</b>：当天成交量占流通股的比例。太低说明无人问津，太高说明筹码剧烈换手（可能是出货）。</p>
+   <p><b>龙虎榜</b>：异动股票的交易席位明细。看到「机构专用」买入是偏正面信号，看到知名游资席位要注意其短线属性。</p>
+   <div class="note"><b>怎么综合看：</b>价涨 + 量增 + 主力净流入 = 相对健康的上涨；价涨 + 量缩 + 主力净流出 = 要警惕。</div>
+   <p>注意：资金流统计口径各家不同，且只反映过去，不能当成未来保证。</p>`,
+   quiz:[{q:'价涨但主力资金持续净流出，应该？',opts:['果断追进','警惕上涨的真实性','无所谓'],a:1,why:'价格与资金背离，上涨可能不可持续。'},
+         {q:'换手率突然极高，通常意味着？',opts:['筹码剧烈交换，风险加大','股票没人要','一定上涨'],a:0,why:'高换手说明分歧大，可能是出货。'}]},
+  {id:5,title:'第5节 · 估值：这家公司贵不贵',desc:'PE、PB 与同业比较',
+   body:`<p><b>PE（市盈率）= 股价 ÷ 每股收益</b>，直观理解是「按当前盈利水平多少年回本」。30倍意味着理论上30年回本。</p>
+   <p><b>PB（市净率）= 股价 ÷ 每股净资产</b>，适合银行、地产等重资产行业。</p>
+   <div class="note"><b>关键：不同行业没有可比性。</b>银行 PE 常年在 5 倍左右，科技股 50 倍也不算贵。一定要和同行业比、和自己的历史比。</div>
+   <p>PEG = PE ÷ 净利润增速。PEG<1 通常被认为估值与成长匹配。高增长可以消化高估值，但增长一旦失速，杀估值会非常快。</p>
+   <p>亏损公司 PE 为负，没有意义，要看 PS（市销率）或其他方法。</p>`,
+   quiz:[{q:'比较一家银行和一家科技股的PE，正确做法是？',opts:['PE低的更便宜','直接比没意义，要同业比','PE高的更好'],a:1,why:'不同行业合理估值区间差异巨大。'},
+         {q:'公司亏损时，PE指标？',opts:['非常低，很便宜','为负，失去参考意义','越高越好'],a:1,why:'亏损时每股收益为负，PE无意义。'}]},
+  {id:6,title:'第6节 · 筛股方法：从几千只里找到值得研究的',desc:'建立自己的筛选清单',
+   body:`<p>A股有5000多只股票，不可能逐个看。筛股的第一步是<b>排除</b>，不是挑选。</p>
+   <p><b>排除清单：</b>ST/*ST（退市风险）、连续亏损、经营现金流长期为负、负债率过高、被监管处罚、大股东高比例质押。</p>
+   <p><b>初筛条件（示例）：</b>ROE>10%、营收和净利连续3年正增长、PE处于行业合理区间、经营现金流为正。</p>
+   <div class="note"><b>筛完不等于能买。</b>筛股只是把「明显有问题的」排除掉，剩下的还要逐个深入研究：商业模式、竞争格局、管理层、估值。</div>
+   <p>建立自己的观察池，持续跟踪财报和公告，比频繁换股更有效。</p>`,
+   quiz:[{q:'筛股的第一步应该做什么？',opts:['找涨幅最大的','排除明显有问题的公司','买入PE最低的'],a:1,why:'先做排除法，缩小范围再深入研究。'},
+         {q:'ST股票意味着？',opts:['高成长','存在退市风险','机构重仓'],a:1,why:'ST是风险警示，说明公司财务状况异常。'}]},
+  {id:7,title:'第7节 · 研报和新闻：如何不被人带节奏',desc:'消息面解读的正确姿势',
+   body:`<p>看到一条消息，不要急着问「利好还是利空」，先问三个问题：<b>①这是真的吗？②市场之前预期到了吗？③对业绩的实际影响有多大？</b></p>
+   <p><b>预期差</b>是核心：好消息如果早已被市场预期，公布时反而可能下跌（利好出尽）；坏消息如果好于预期，反而可能上涨。</p>
+   <p><b>研报</b>要看的是逻辑和数据，不是目标价。注意券商可能有利益冲突，尽量看多家、看逻辑是否自洽。</p>
+   <div class="warn"><b>警惕：</b>标题党、断章取义、把「规划」说成「落地」、把「概念」说成「业绩」。消息面只能作为参考，永远不要单凭一条消息做决定。</div>
+   <p>本工具的「消息面」页可以帮你练习推演：粘一条新闻进去，看它拆解利好谁、利空谁、影响链条是什么。</p>`,
+   quiz:[{q:'好消息公布后股价反而下跌，最可能的原因是？',opts:['市场无效','消息早已被预期，利好出尽','庄家失误'],a:1,why:'预期差决定股价反应，消息落地时往往已反映在价格里。'},
+         {q:'看研报时最应该关注什么？',opts:['目标价','标题结论','逻辑和数据是否扎实'],a:2,why:'目标价仅供参考，扎实的逻辑才是价值所在。'}]}
+];
+
+let courseDone=JSON.parse(localStorage.getItem('li_course_done')||'[]');
+function renderCourses(){
+  const el=document.getElementById('courseList');
+  el.innerHTML=COURSES.map(c=>{
+    const done=courseDone.includes(c.id);
+    return `<details class="chapter" id="ch${c.id}"><summary><span>${done?'✅ ':''}${c.title} <span class="muted" style="font-weight:400">· ${c.desc}</span></span></summary>
+      <div class="chapter-body">${c.body}
+        <h3>小测验</h3>
+        ${c.quiz.map((q,qi)=>`<div class="quiz-q">${qi+1}. ${q.q}</div>
+          ${q.opts.map((o,oi)=>`<div class="quiz-opt" data-c="${c.id}" data-q="${qi}" data-o="${oi}">${String.fromCharCode(65+oi)}. ${o}</div>`).join('')}`).join('')}
+        <div class="hint" id="quizfb${c.id}"></div>
+      </div></details>`;
+  }).join('');
+  el.querySelectorAll('.quiz-opt').forEach(opt=>{
+    opt.onclick=()=>{
+      const c=+opt.dataset.c,q=+opt.dataset.q,o=+opt.dataset.o;
+      const course=COURSES.find(x=>x.id===c);const item=course.quiz[q];
+      const opts=el.querySelectorAll(`.quiz-opt[data-c="${c}"][data-q="${q}"]`);
+      opts.forEach(x=>{x.classList.remove('correct','wrong');});
+      opts[item.a].classList.add('correct');
+      if(o!==item.a)opt.classList.add('wrong');
+      document.getElementById('quizfb'+c).innerHTML=(o===item.a?'✅ 答对了！':'❌ 再想想，正确答案是 '+String.fromCharCode(65+item.a)+'。')+' '+item.why;
+      const key=c+'-'+q;
+      const answered=JSON.parse(localStorage.getItem('li_quiz_answered')||'[]');
+      if(!answered.includes(key)){answered.push(key);localStorage.setItem('li_quiz_answered',JSON.stringify(answered));}
+    };
+  });
+  document.getElementById('courseProgress').style.width=(courseDone.length/COURSES.length*100)+'%';
+  document.getElementById('courseProgressText').textContent='已完成 '+courseDone.length+' / '+COURSES.length+' 节';
+}
+function markCourseDone(id){
+  if(!courseDone.includes(id)){courseDone.push(id);localStorage.setItem('li_course_done',JSON.stringify(courseDone));}
+  renderCourses();
+}
+
+/* ==================== 练习场 ==================== */
+let quizState=null,quizRight=0,quizTotal=0;
+function newQuiz(){
+  const all=[];
+  COURSES.forEach(c=>c.quiz.forEach(q=>all.push({...q,cid:c.id,ctitle:c.title})));
+  const q=all[Math.floor(Math.random()*all.length)];
+  quizState=q;
+  document.getElementById('quizArea').innerHTML=`<div class="quiz-q">${q.q}</div>
+    <div class="muted" style="margin-bottom:8px">来自：${q.ctitle}</div>
+    ${q.opts.map((o,i)=>`<div class="quiz-opt" data-o="${i}">${String.fromCharCode(65+i)}. ${o}</div>`).join('')}
+    <div class="hint" id="quizAreaFb"></div>`;
+  document.querySelectorAll('#quizArea .quiz-opt').forEach(opt=>{
+    opt.onclick=()=>{
+      const o=+opt.dataset.o;
+      document.querySelectorAll('#quizArea .quiz-opt').forEach(x=>x.classList.remove('correct','wrong'));
+      document.querySelectorAll('#quizArea .quiz-opt')[q.a].classList.add('correct');
+      if(o!==q.a)opt.classList.add('wrong');
+      quizTotal++;
+      if(o===q.a)quizRight++;
+      document.getElementById('quizAreaFb').innerHTML=(o===q.a?'✅ 答对了！':'❌ 正确答案是 '+String.fromCharCode(65+q.a)+'。')+' '+q.why;
+      document.getElementById('quizScore').textContent='本轮正确 '+quizRight+' / '+quizTotal;
+      markCourseDone(q.cid);
+    };
+  });
+}
+
+/* ==================== 事件绑定 ==================== */
+document.querySelectorAll('nav button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById('page-'+b.dataset.page).classList.add('on');
+  };
+});
+const input=document.getElementById('stockInput'),suggest=document.getElementById('suggest');
+let suggTimer=null;
+input.oninput=()=>{
+  clearTimeout(suggTimer);
+  const kw=input.value.trim();
+  if(!kw){suggest.style.display='none';return;}
+  suggTimer=setTimeout(async()=>{
+    const arr=await searchSuggest(kw);
+    if(!arr.length){suggest.style.display='none';return;}
+    suggest.innerHTML=arr.map(x=>`<div data-code="${x.code}"><span>${x.name}</span><span class="muted">${x.code}</span></div>`).join('');
+    suggest.style.display='block';
+    suggest.querySelectorAll('div').forEach(d=>{
+      d.onclick=()=>{input.value=d.dataset.code;suggest.style.display='none';analyze(d.dataset.code);};
+    });
+  },350);
+};
+input.onkeydown=e=>{if(e.key==='Enter'){suggest.style.display='none';analyze(input.value.trim());}};
+document.addEventListener('click',e=>{if(!e.target.closest('.searchbox'))suggest.style.display='none';});
+document.getElementById('analyzeBtn').onclick=()=>analyze(input.value.trim());
+document.querySelectorAll('#quickChips .chip').forEach(c=>{
+  c.onclick=()=>{input.value=c.dataset.code;analyze(c.dataset.code);};
+});
+document.getElementById('loadNewsBtn').onclick=loadNews;
+document.getElementById('decodeBtn').onclick=()=>doDecode(document.getElementById('newsInput').value);
+document.getElementById('clearDecodeBtn').onclick=()=>{
+  document.getElementById('newsInput').value='';document.getElementById('newsResult').style.display='none';
+};
+document.getElementById('saveKeyBtn').onclick=()=>{
+  const k=document.getElementById('apiKey').value.trim();
+  if(k)localStorage.setItem('li_api_key',k);else localStorage.removeItem('li_api_key');
+  alert(k?'Key 已保存到本机浏览器':'已清除 Key');
+};
+document.getElementById('apiKey').value=localStorage.getItem('li_api_key')||'';
+document.getElementById('newQuizBtn').onclick=newQuiz;
+
+renderCourses();
+</script>
+</body>
+</html>
